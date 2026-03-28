@@ -801,6 +801,33 @@ button {
   .menu-row {
     flex-direction: column;
     align-items: flex-start;
+    padding: 18px 16px;
+    gap: 16px;
+  }
+
+  .menu-row .item-name {
+    font-size: 28px;
+    line-height: 1.05;
+  }
+
+  .menu-row .item-meta {
+    font-size: 18px;
+    margin-top: 10px;
+  }
+
+  .menu-row .primary-btn,
+  .menu-row .delete-text-btn {
+    font-size: 20px;
+  }
+
+  .menu-row .primary-btn {
+    min-height: 56px;
+    width: 100%;
+    border-radius: 16px;
+  }
+
+  .menu-row .delete-text-btn {
+    padding: 6px 0;
   }
 
   .action-row {
