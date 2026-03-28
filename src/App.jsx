@@ -205,6 +205,7 @@ function App() {
   const [selectedTableId, setSelectedTableId] = useState(defaultTables[0].id)
   const [selectedBillId, setSelectedBillId] = useState(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const [isOrderModalOpen, setIsOrderModalOpen] = useState(false)
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
   const [searchMenu, setSearchMenu] = useState('')
   const [newDishName, setNewDishName] = useState('')
@@ -395,7 +396,14 @@ function App() {
 
   function openTableDialog(tableId) {
     setSelectedTableId(tableId)
+    setSelectedBillId(null)
     setIsModalOpen(true)
+  }
+
+  function openOrderDialog(tableId, billId) {
+    setSelectedTableId(tableId)
+    setSelectedBillId(billId)
+    setIsOrderModalOpen(true)
   }
 
   function createNewBill() {
@@ -407,6 +415,7 @@ function App() {
     }))
 
     setSelectedBillId(newBill.id)
+    setIsOrderModalOpen(true)
   }
 
   function renameSelectedTable() {
@@ -460,6 +469,7 @@ function App() {
     })
     setSelectedBillId(null)
     setIsModalOpen(false)
+    setIsOrderModalOpen(false)
   }
 
   function updateSelectedBill(patch) {
@@ -581,15 +591,11 @@ function App() {
   }
 
   function openPendingBill(tableId, billId) {
-    setSelectedTableId(tableId)
-    setSelectedBillId(billId)
-    setIsModalOpen(true)
+    openOrderDialog(tableId, billId)
   }
 
   function orderMoreForBill(tableId, billId) {
-    setSelectedTableId(tableId)
-    setSelectedBillId(billId)
-    setIsModalOpen(true)
+    openOrderDialog(tableId, billId)
   }
 
   function removeBill(billId) {
@@ -983,7 +989,6 @@ function App() {
             <div className="modal-header">
               <div>
                 <h2>{selectedTable?.name}</h2>
-                <p>Quản lí nhiều bill trong cùng một bàn</p>
               </div>
               <button className="delete-text-btn" onClick={removeSelectedTable}>
                 Xóa bàn
@@ -996,8 +1001,8 @@ function App() {
               </button>
             </div>
 
-            <div className="modal-body">
-              <div className="modal-column">
+            <div className="table-modal-body">
+              <div className="table-modal-section">
                 <div className="column-head">
                   <button className="primary-btn small-btn" onClick={createNewBill}>
                     + Tạo bill
@@ -1018,17 +1023,16 @@ function App() {
                         key={bill.id}
                         className={`bill-card ${bill.id === selectedBillId ? 'bill-card-active' : ''}`}
                       >
-                        <button className="bill-card-button" onClick={() => setSelectedBillId(bill.id)}>
+                        <button
+                          className="bill-card-button"
+                          onClick={() => openOrderDialog(selectedTableId, bill.id)}
+                        >
                           <div className="bill-card-top">
                             <span>Bill {index + 1}</span>
                             <span className="badge">{formatCurrency(calculateBillTotal(bill))}</span>
                           </div>
                           <div className="bill-card-note">{bill.buyerNote || 'Chưa có ghi chú'}</div>
-                          <div className="bill-card-time">
-                            {bill.reorderedAt
-                              ? `Order thêm lúc ${formatTime(bill.reorderedAt)}`
-                              : `Mở lúc ${formatTime(bill.openedAt)}`}
-                          </div>
+                          <div className="bill-card-time">Mở lúc {formatTime(bill.openedAt)}</div>
                         </button>
 
                         <button className="delete-text-btn" onClick={() => removeBill(bill.id)}>
@@ -1039,12 +1043,28 @@ function App() {
                   )}
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
 
+      {isOrderModalOpen && (
+        <div className="modal-overlay" onClick={() => setIsOrderModalOpen(false)}>
+          <div className="modal order-modal" onClick={(event) => event.stopPropagation()}>
+            <div className="modal-header">
+              <div>
+                <h2>{selectedTable?.name}</h2>
+                <p>Order</p>
+              </div>
+              <button className="close-btn" onClick={() => setIsOrderModalOpen(false)}>
+                Đóng
+              </button>
+            </div>
+
+            <div className="modal-body">
               <div className="modal-column modal-main">
                 {!selectedBill ? (
-                  <div className="empty-box large-empty">
-                    Hãy thêm món trong menu để tự động tạo bill cho bàn này.
-                  </div>
+                  <div className="empty-box large-empty">Hãy chọn hoặc tạo bill để order.</div>
                 ) : (
                   <>
                     <div className="form-grid">
@@ -1100,17 +1120,11 @@ function App() {
                             </div>
 
                             <div className="item-actions">
-                              <button
-                                className="qty-btn"
-                                onClick={() => changeItemQty(item.id, -1)}
-                              >
+                              <button className="qty-btn" onClick={() => changeItemQty(item.id, -1)}>
                                 -
                               </button>
                               <span className="qty-value">{item.qty}</span>
-                              <button
-                                className="qty-btn"
-                                onClick={() => changeItemQty(item.id, 1)}
-                              >
+                              <button className="qty-btn" onClick={() => changeItemQty(item.id, 1)}>
                                 +
                               </button>
                               <button className="delete-text-btn" onClick={() => removeItem(item.id)}>

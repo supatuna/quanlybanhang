@@ -404,6 +404,10 @@ button {
   box-shadow: 0 28px 90px rgba(0, 0, 0, 0.65);
 }
 
+.order-modal {
+  width: min(1240px, 100%);
+}
+
 .settings-modal {
   width: min(900px, 100%);
   max-height: 92vh;
@@ -508,6 +512,14 @@ button {
   display: grid;
   grid-template-columns: 260px 1fr 320px;
   min-height: 640px;
+}
+
+.table-modal-body {
+  padding: 16px;
+}
+
+.table-modal-section {
+  min-height: 260px;
 }
 
 .modal-column {
